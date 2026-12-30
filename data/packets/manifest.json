@@ -1,0 +1,643 @@
+{
+  "version": 5,
+  "skdPackets": [
+    {
+      "id": "skd-1",
+      "type": "SKD",
+      "packetNum": 1,
+      "title": "SKD Paket 1 — Simulasi Nasional HOTS",
+      "description": "Pemetaan integritas ASN, penalaran silogisme & deret bertingkat, Matriks Figural 3×3 SVG, serta dilema pelayanan publik & SPBE.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-1.json"
+    },
+    {
+      "id": "skd-2",
+      "type": "SKD",
+      "packetNum": 2,
+      "title": "SKD Paket 2 — Pemantapan Penalaran & Kasus",
+      "description": "Penguatan interpretasi UUD 1945, perbandingan kuantitatif aljabar, soal cerita kolaborasi, Matriks 3×3, dan anti-radikalisme.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-2.json"
+    },
+    {
+      "id": "skd-3",
+      "type": "SKD",
+      "packetNum": 3,
+      "title": "SKD Paket 3 — Prediksi Kisi-Kisi 2026–2027",
+      "description": "Tingkat kesulitan HOTS+ mencakup EYD V kontekstual, figural superposisi Matriks 3×3, campuran larutan, dan literasi digital TIK.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-3.json"
+    },
+    {
+      "id": "skd-4",
+      "type": "SKD",
+      "packetNum": 4,
+      "title": "SKD Paket 4 — Intensif Manajemen Waktu",
+      "description": "Dirancang dengan wacana analitis mendalam & soal multi-langkah untuk melatih kecepatan eksekusi di bawah 54 detik per soal.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-4.json"
+    },
+    {
+      "id": "skd-5",
+      "type": "SKD",
+      "packetNum": 5,
+      "title": "SKD Paket 5 — Grand Tryout Final HOTS+",
+      "description": "Simulasi puncak berstandar CAT BKN sesungguhnya: kombinasi soal tersulit lintas seluruh subkategori resmi 2026–2027.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-5.json"
+    }
+  ],
+  "skbPackets": [
+    {
+      "id": "skb-1",
+      "type": "SKB",
+      "packetNum": 1,
+      "title": "SKB Paket 1 — Analis Kebijakan & Administrasi Publik",
+      "rumpun": "Administrasi & Kebijakan Publik",
+      "isNumericHeavy": false,
+      "description": "Menguji UU ASN No. 20/2023, Hukum Administrasi Negara, Kebijakan Publik, Reformasi Birokrasi, dan Tata Kelola Pemerintahan.",
+      "questionCount": 100,
+      "maxScore": 500,
+      "subcategories": [
+        "UU ASN & Manajemen Talenta",
+        "Hukum Administrasi Negara",
+        "Analisis Kebijakan Publik",
+        "Reformasi Birokrasi & Pelayanan",
+        "Tata Kelola & Evaluasi Kinerja"
+      ],
+      "file": "data/packets/skb-1.json"
+    },
+    {
+      "id": "skb-2",
+      "type": "SKB",
+      "packetNum": 2,
+      "title": "SKB Paket 2 — Pranata Komputer & Keamanan Siber",
+      "rumpun": "Teknologi Informasi & SPBE",
+      "isNumericHeavy": false,
+      "description": "Menguji Arsitektur SPBE, Jaringan & Cloud, Basis Data, Rekayasa Perangkat Lunak, Keamanan Informasi & UU PDP.",
+      "questionCount": 100,
+      "maxScore": 500,
+      "subcategories": [
+        "Arsitektur SPBE & Tata Kelola TI",
+        "Jaringan Komputer & Cloud",
+        "Basis Data & Analitik Data",
+        "Rekayasa Perangkat Lunak",
+        "Keamanan Siber & UU PDP"
+      ],
+      "file": "data/packets/skb-2.json"
+    },
+    {
+      "id": "skb-3",
+      "type": "SKB",
+      "packetNum": 3,
+      "title": "SKB Paket 3 — Analis Keuangan & Akuntansi Pemerintahan",
+      "rumpun": "Keuangan Negara & Akuntansi (Dominasi Hitungan)",
+      "isNumericHeavy": true,
+      "description": "Sesuai regulasi BKN untuk rumpun hitungan (80 soal, 90 menit): APBN/APBD, SAP Akrual, Perpajakan, Rasio Keuangan & Perbendaharaan.",
+      "questionCount": 80,
+      "maxScore": 400,
+      "subcategories": [
+        "Pengelolaan APBN/APBD",
+        "Akuntansi Pemerintahan (SAP Akrual)",
+        "Perhitungan Perpajakan",
+        "Analisis Rasio & Investasi Publik",
+        "Perbendaharaan & Penganggaran"
+      ],
+      "file": "data/packets/skb-3.json"
+    },
+    {
+      "id": "skb-4",
+      "type": "SKB",
+      "packetNum": 4,
+      "title": "SKB Paket 4 — Kesehatan Masyarakat & Kebijakan Kesehatan",
+      "rumpun": "Kesehatan & Kebijakan Publik",
+      "isNumericHeavy": false,
+      "description": "Menguji UU Kesehatan No. 17/2023, Epidemiologi, Surveilans, Keselamatan Pasien, Promosi Kesehatan & JKN.",
+      "questionCount": 100,
+      "maxScore": 500,
+      "subcategories": [
+        "UU Kesehatan No. 17/2023 & Regulasi",
+        "Epidemiologi & Biostatistika",
+        "Surveilans & Penanggulangan Wabah",
+        "Mutu Layanan & Keselamatan Pasien",
+        "Promosi Kesehatan & Pembiayaan JKN"
+      ],
+      "file": "data/packets/skb-4.json"
+    },
+    {
+      "id": "skb-5",
+      "type": "SKB",
+      "packetNum": 5,
+      "title": "SKB Paket 5 — Hukum, Perundang-undangan & Auditor",
+      "rumpun": "Hukum & Pengawasan Intern",
+      "isNumericHeavy": false,
+      "description": "Menguji Hukum Tata Negara, Pembentukan PUU, Tipikor, Audit Kinerja, SPIP, dan Pengadaan Barang/Jasa Pemerintah.",
+      "questionCount": 100,
+      "maxScore": 500,
+      "subcategories": [
+        "Hukum Tata Negara & Pembentukan PUU",
+        "Hukum Pidana & Tindak Pidana Korupsi",
+        "Audit Kinerja & Investigasi",
+        "SPIP & Manajemen Risiko Sektor Publik",
+        "Pengadaan Barang/Jasa Pemerintah (PBJ)"
+      ],
+      "file": "data/packets/skb-5.json"
+    }
+  ],
+  "drillingCatalog": [
+    {
+      "category": "TWK",
+      "subcategory": "Nasionalisme",
+      "totalAvailable": 30,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TWK",
+      "subcategory": "Integritas",
+      "totalAvailable": 30,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TWK",
+      "subcategory": "Bela Negara",
+      "totalAvailable": 30,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TWK",
+      "subcategory": "Pilar Negara",
+      "totalAvailable": 35,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TWK",
+      "subcategory": "Bahasa Negara",
+      "totalAvailable": 25,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Verbal — Analogi",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Verbal — Silogisme",
+      "totalAvailable": 25,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Verbal — Penalaran Analitis",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Numerik — Berhitung",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Numerik — Deret Angka",
+      "totalAvailable": 25,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Numerik — Perbandingan Kuantitatif",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Numerik — Soal Cerita",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Figural — Analogi Gambar",
+      "totalAvailable": 5,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Figural — Seri Gambar",
+      "totalAvailable": 10,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Figural — Klasifikasi Gambar",
+      "totalAvailable": 5,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TIU",
+      "subcategory": "Figural — Matriks Gambar (3×3)",
+      "totalAvailable": 5,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TKP",
+      "subcategory": "Pelayanan Publik",
+      "totalAvailable": 40,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TKP",
+      "subcategory": "Jejaring Kerja",
+      "totalAvailable": 35,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TKP",
+      "subcategory": "Sosial Budaya",
+      "totalAvailable": 35,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TKP",
+      "subcategory": "TIK",
+      "totalAvailable": 40,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TKP",
+      "subcategory": "Profesionalisme",
+      "totalAvailable": 40,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "TKP",
+      "subcategory": "Anti-Radikalisme",
+      "totalAvailable": 35,
+      "sourceFiles": [
+        "data/packets/skd-1.json",
+        "data/packets/skd-2.json",
+        "data/packets/skd-3.json",
+        "data/packets/skd-4.json",
+        "data/packets/skd-5.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "UU ASN & Manajemen Talenta",
+      "rumpun": "SKB Paket 1 — Analis Kebijakan & Administrasi Publik",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-1.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Hukum Administrasi Negara",
+      "rumpun": "SKB Paket 1 — Analis Kebijakan & Administrasi Publik",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-1.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Analisis Kebijakan Publik",
+      "rumpun": "SKB Paket 1 — Analis Kebijakan & Administrasi Publik",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-1.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Reformasi Birokrasi & Pelayanan",
+      "rumpun": "SKB Paket 1 — Analis Kebijakan & Administrasi Publik",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-1.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Tata Kelola & Evaluasi Kinerja",
+      "rumpun": "SKB Paket 1 — Analis Kebijakan & Administrasi Publik",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-1.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Arsitektur SPBE & Tata Kelola TI",
+      "rumpun": "SKB Paket 2 — Pranata Komputer & Keamanan Siber",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-2.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Jaringan Komputer & Cloud",
+      "rumpun": "SKB Paket 2 — Pranata Komputer & Keamanan Siber",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-2.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Basis Data & Analitik Data",
+      "rumpun": "SKB Paket 2 — Pranata Komputer & Keamanan Siber",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-2.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Rekayasa Perangkat Lunak",
+      "rumpun": "SKB Paket 2 — Pranata Komputer & Keamanan Siber",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-2.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Keamanan Siber & UU PDP",
+      "rumpun": "SKB Paket 2 — Pranata Komputer & Keamanan Siber",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-2.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Pengelolaan APBN/APBD",
+      "rumpun": "SKB Paket 3 — Analis Keuangan & Akuntansi Pemerintahan",
+      "totalAvailable": 16,
+      "sourceFiles": [
+        "data/packets/skb-3.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Akuntansi Pemerintahan (SAP Akrual)",
+      "rumpun": "SKB Paket 3 — Analis Keuangan & Akuntansi Pemerintahan",
+      "totalAvailable": 16,
+      "sourceFiles": [
+        "data/packets/skb-3.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Perhitungan Perpajakan",
+      "rumpun": "SKB Paket 3 — Analis Keuangan & Akuntansi Pemerintahan",
+      "totalAvailable": 16,
+      "sourceFiles": [
+        "data/packets/skb-3.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Analisis Rasio & Investasi Publik",
+      "rumpun": "SKB Paket 3 — Analis Keuangan & Akuntansi Pemerintahan",
+      "totalAvailable": 16,
+      "sourceFiles": [
+        "data/packets/skb-3.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Perbendaharaan & Penganggaran",
+      "rumpun": "SKB Paket 3 — Analis Keuangan & Akuntansi Pemerintahan",
+      "totalAvailable": 16,
+      "sourceFiles": [
+        "data/packets/skb-3.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "UU Kesehatan No. 17/2023 & Regulasi",
+      "rumpun": "SKB Paket 4 — Kesehatan Masyarakat & Kebijakan Kesehatan",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-4.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Epidemiologi & Biostatistika",
+      "rumpun": "SKB Paket 4 — Kesehatan Masyarakat & Kebijakan Kesehatan",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-4.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Surveilans & Penanggulangan Wabah",
+      "rumpun": "SKB Paket 4 — Kesehatan Masyarakat & Kebijakan Kesehatan",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-4.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Mutu Layanan & Keselamatan Pasien",
+      "rumpun": "SKB Paket 4 — Kesehatan Masyarakat & Kebijakan Kesehatan",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-4.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Promosi Kesehatan & Pembiayaan JKN",
+      "rumpun": "SKB Paket 4 — Kesehatan Masyarakat & Kebijakan Kesehatan",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-4.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Hukum Tata Negara & Pembentukan PUU",
+      "rumpun": "SKB Paket 5 — Hukum, Perundang-undangan & Auditor",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-5.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Hukum Pidana & Tindak Pidana Korupsi",
+      "rumpun": "SKB Paket 5 — Hukum, Perundang-undangan & Auditor",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-5.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Audit Kinerja & Investigasi",
+      "rumpun": "SKB Paket 5 — Hukum, Perundang-undangan & Auditor",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-5.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "SPIP & Manajemen Risiko Sektor Publik",
+      "rumpun": "SKB Paket 5 — Hukum, Perundang-undangan & Auditor",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-5.json"
+      ]
+    },
+    {
+      "category": "SKB",
+      "subcategory": "Pengadaan Barang/Jasa Pemerintah (PBJ)",
+      "rumpun": "SKB Paket 5 — Hukum, Perundang-undangan & Auditor",
+      "totalAvailable": 20,
+      "sourceFiles": [
+        "data/packets/skb-5.json"
+      ]
+    }
+  ]
+}

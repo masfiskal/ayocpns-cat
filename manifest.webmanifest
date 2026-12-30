@@ -1,0 +1,19 @@
+{
+  "name": "AYOCPNS — Sistem Ujian CAT SKD & SKB CPNS 2026–2027",
+  "short_name": "AYOCPNS CAT",
+  "description": "Simulasi ujian CAT SKD (110 soal) & SKB (80-100 soal) CPNS 2026–2027 mengacu KepmenPANRB No. 674 Tahun 2026.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F9FE",
+  "theme_color": "#0B254B",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

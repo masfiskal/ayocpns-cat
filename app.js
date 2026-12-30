@@ -115,74 +115,119 @@
     }
   };
 
-  const SKD_META = [
-    {
-      num: 1,
-      title: 'SKD Paket 1 — Simulasi Nasional HOTS',
-      desc: 'Pemetaan integritas ASN, penalaran silogisme & deret bertingkat, Matriks Figural 3×3 SVG, serta dilema pelayanan publik & SPBE.'
-    },
-    {
-      num: 2,
-      title: 'SKD Paket 2 — Pemantapan Penalaran & Kasus',
-      desc: 'Penguatan interpretasi UUD 1945, perbandingan kuantitatif aljabar, soal cerita kolaborasi, Matriks 3×3, dan anti-radikalisme.'
-    },
-    {
-      num: 3,
-      title: 'SKD Paket 3 — Prediksi Kisi-Kisi 2026–2027',
-      desc: 'Tingkat kesulitan HOTS+ mencakup EYD V kontekstual, figural superposisi Matriks 3×3, campuran larutan, dan literasi digital TIK.'
-    },
-    {
-      num: 4,
-      title: 'SKD Paket 4 — Intensif Manajemen Waktu',
-      desc: 'Dirancang dengan wacana analitis mendalam & soal multi-langkah untuk melatih kecepatan eksekusi di bawah 54 detik per soal.'
-    },
-    {
-      num: 5,
-      title: 'SKD Paket 5 — Grand Tryout Final HOTS+',
-      desc: 'Simulasi puncak berstandar CAT BKN sesungguhnya: kombinasi soal tersulit lintas seluruh subkategori resmi 2026–2027.'
-    }
-  ];
+  // ===========================
+  // Lazy-Load Manifest & Packet Cache
+  // ===========================
+  let manifestData = null;
+  const packetCache = {}; // packetId -> full packet object
+  const fileCache = {};   // relFile -> parsed JSON object
 
-  // ===========================
-  // Assemble Question Packets
-  // ===========================
-  function buildSkdPackets() {
-    const bank = window.CPNS_BANK || {};
-    const list = [];
-    for (const meta of SKD_META) {
-      const n = meta.num;
-      const twk = (bank.TWK && bank.TWK[n]) || [];
-      const tiuV = (bank.TIU_VERBAL && bank.TIU_VERBAL[n]) || [];
-      const tiuNF = (bank.TIU_NUMFIG && bank.TIU_NUMFIG[n]) || [];
-      const tkp = (bank.TKP && bank.TKP[n]) || [];
-      const questions = [...twk, ...tiuV, ...tiuNF, ...tkp];
-      list.push({
-        id: `skd-${n}`,
-        type: 'SKD',
-        packetNum: n,
-        title: meta.title,
-        description: meta.desc,
-        questions,
-        maxScore: questions.length * 5
-      });
-    }
-    return list;
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  const loadingText = document.getElementById('loadingText');
+
+  function setLoading(isLoading, msg) {
+    if (msg) loadingText.textContent = msg;
+    loadingOverlay.classList.toggle('hidden', !isLoading);
   }
 
-  function buildSkbPackets() {
-    const bank = window.CPNS_BANK || {};
-    const raw = bank.SKB || [];
-    return raw.map((p) => ({
-      ...p,
-      type: 'SKB',
-      maxScore: p.questions.length * 5
-    }));
+  async function fetchJsonCached(relPath) {
+    if (fileCache[relPath]) return fileCache[relPath];
+    const res = await fetch(`${relPath}?v=5`);
+    if (!res.ok) throw new Error(`Gagal memuat ${relPath} (${res.status})`);
+    const data = await res.json();
+    fileCache[relPath] = data;
+    return data;
   }
 
-  const SKD_PACKETS = buildSkdPackets();
-  const SKB_PACKETS = buildSkbPackets();
-  const ALL_PACKETS_MAP = {};
-  [...SKD_PACKETS, ...SKB_PACKETS].forEach((p) => { ALL_PACKETS_MAP[p.id] = p; });
+  async function loadManifest() {
+    if (manifestData) return manifestData;
+    manifestData = await fetchJsonCached('data/packets/manifest.json');
+    return manifestData;
+  }
+
+  function findPacketMeta(packetId) {
+    if (!manifestData) return null;
+    return (
+      manifestData.skdPackets.find((p) => p.id === packetId) ||
+      manifestData.skbPackets.find((p) => p.id === packetId) ||
+      null
+    );
+  }
+
+  async function loadPacketById(packetId) {
+    if (packetCache[packetId]) return packetCache[packetId];
+    const meta = findPacketMeta(packetId);
+    if (!meta) throw new Error(`Paket ${packetId} tidak ditemukan.`);
+    setLoading(true, `Memuat ${meta.title}...`);
+    try {
+      const data = await fetchJsonCached(meta.file);
+      packetCache[packetId] = data;
+      return data;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ===========================
+  // Screen Reader Announcer & Modal Focus Trap (A11y)
+  // ===========================
+  const srAnnouncer = document.getElementById('srAnnouncer');
+  const srAlertAnnouncer = document.getElementById('srAlertAnnouncer');
+  let activeModalEl = null;
+  let lastFocusedBeforeModal = null;
+
+  function announce(message, assertive = false) {
+    const el = assertive ? srAlertAnnouncer : srAnnouncer;
+    if (!el) return;
+    el.textContent = '';
+    setTimeout(() => { el.textContent = message; }, 30);
+  }
+
+  function getFocusable(container) {
+    return Array.from(
+      container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => !el.classList.contains('hidden') && el.offsetParent !== null);
+  }
+
+  function openModal(modalEl) {
+    lastFocusedBeforeModal = document.activeElement;
+    activeModalEl = modalEl;
+    modalEl.classList.remove('hidden');
+    const focusables = getFocusable(modalEl);
+    if (focusables.length) focusables[0].focus();
+  }
+
+  function closeModal(modalEl) {
+    if (!modalEl) return;
+    modalEl.classList.add('hidden');
+    if (activeModalEl === modalEl) activeModalEl = null;
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!activeModalEl) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal(activeModalEl);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = getFocusable(activeModalEl);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
 
   // ===========================
   // Persistent State Helpers
@@ -217,12 +262,16 @@
 
   // Runtime Exam State
   let currentSession = null;
-  let draftChoice = null; // Used in Mode Ujian Ketat BKN before clicking "Simpan & Lanjutkan"
+  let activePacket = null; // Currently loaded packet (SKD, SKB, or DRILL)
+  let draftChoice = null;
   let timerHandle = null;
   let questionEnteredAt = null;
+  let announcedMilestones = new Set();
   let currentFontSize = 1.04;
   let paletteFilter = 'ALL';
+  let drillCatFilter = 'ALL';
   let currentEvalRecord = null;
+  let currentEvalPacket = null;
 
   // ===========================
   // DOM Elements
@@ -271,10 +320,19 @@
   }
 
   function catClass(cat) {
-    return (cat || 'skb').toLowerCase();
+    const c = (cat || 'skb').toLowerCase();
+    return ['twk', 'tiu', 'tkp', 'skb'].includes(c) ? c : 'skb';
   }
 
-  // Warn before closing/reloading tab during active exam
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   window.addEventListener('beforeunload', (e) => {
     if (currentSession && !examView.classList.contains('hidden')) {
       flushQuestionTime();
@@ -303,11 +361,13 @@
     document.querySelectorAll('[data-lobby-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lobbyTab === tabName);
     });
-    ['skd', 'skb', 'kisikisi', 'riwayat'].forEach((id) => {
+    ['skd', 'skb', 'drilling', 'kisikisi', 'riwayat'].forEach((id) => {
       const el = document.getElementById(`tab-${id}`);
       if (el) el.classList.toggle('hidden', id !== tabName);
     });
+    if (tabName === 'drilling') renderDrillingTab();
     if (tabName === 'riwayat') {
+      renderProgressChart();
       renderHistory();
       updateIntegrationCalc();
     }
@@ -369,7 +429,7 @@
   document.getElementById('openProfileBtn').addEventListener('click', () => {
     document.getElementById('profNameInput').value = profile.name;
     document.getElementById('profInstansiInput').value = profile.instansi || '';
-    profileModal.classList.remove('hidden');
+    openModal(profileModal);
   });
 
   document.getElementById('profileForm').addEventListener('submit', (e) => {
@@ -378,25 +438,27 @@
     profile.instansi = document.getElementById('profInstansiInput').value.trim() || 'Instansi Pemerintah';
     saveJSON(STORAGE_KEYS.PROFILE, profile);
     syncProfileUI();
-    profileModal.classList.add('hidden');
+    closeModal(profileModal);
+    announce(`Profil disimpan untuk ${profile.name}`);
   });
 
   // ===========================
-  // Render Lobby Packet Cards
+  // Render Lobby Packet Cards (from lightweight manifest.json!)
   // ===========================
   function getLatestHistoryForPacket(packetId) {
     return historyList.find((h) => h.packetId === packetId) || null;
   }
 
   function renderLobbyPackets() {
+    if (!manifestData) return;
     const pw = PATHWAYS[profile.pathway] || PATHWAYS.umum;
 
     // SKD Cards
     const skdGrid = document.getElementById('skdPacketsGrid');
-    skdGrid.innerHTML = SKD_PACKETS.map((p) => {
+    skdGrid.innerHTML = manifestData.skdPackets.map((p) => {
       const paused = savedSessions[p.id];
       const latest = getLatestHistoryForPacket(p.id);
-      const qCount = p.questions.length;
+      const qCount = p.questionCount;
       const answeredCount = paused ? paused.answers.filter((a) => a !== null).length : 0;
 
       let statusBadge = `<span class="badge-gray">Belum Dikerjakan</span>`;
@@ -429,7 +491,7 @@
             <div class="pm-item"><span>Skor Maks</span><strong>${p.maxScore} Poin</strong></div>
           </div>
           <div class="packet-tags">
-            <span>30 TWK</span><span>35 TIU + Matriks 3×3</span><span>45 TKP</span><span>Kisi-Kisi 2026–2027</span>
+            <span>30 TWK</span><span>35 TIU + Matriks 3×3</span><span>45 TKP</span><span>Lazy-Load JSON</span>
           </div>
           ${lastScoreHtml}
           <div class="packet-actions">
@@ -445,13 +507,13 @@
 
     // SKB Cards
     const skbGrid = document.getElementById('skbPacketsGrid');
-    skbGrid.innerHTML = SKB_PACKETS.map((p) => {
+    skbGrid.innerHTML = manifestData.skbPackets.map((p) => {
       const paused = savedSessions[p.id];
       const latest = getLatestHistoryForPacket(p.id);
-      const qCount = p.questions.length;
+      const qCount = p.questionCount;
       const answeredCount = paused ? paused.answers.filter((a) => a !== null).length : 0;
       const dur = pw.skbMinutes;
-      const subcats = [...new Set(p.questions.map((q) => q.subcategory))].slice(0, 4);
+      const subcats = (p.subcategories || []).slice(0, 4);
 
       let statusBadge = `<span class="badge-gray">Belum Dikerjakan</span>`;
       if (paused) {
@@ -510,7 +572,118 @@
   }
 
   // ===========================
-  // Exam Engine: Wall-Clock Timer, Strict BKN Mode, SVG Options
+  // Mode Drilling Cepat per Subkategori
+  // ===========================
+  function renderDrillingTab() {
+    if (!manifestData) return;
+    const grid = document.getElementById('drillingGrid');
+    const items = manifestData.drillingCatalog.filter(
+      (d) => drillCatFilter === 'ALL' || d.category === drillCatFilter
+    );
+
+    grid.innerHTML = items.map((d) => {
+      const rumpunNote = d.rumpun ? d.rumpun : `Kisi-Kisi Resmi SKD 2026–2027`;
+      return `
+        <article class="drill-card">
+          <div class="drill-card__top">
+            <span class="cat-pill ${catClass(d.category)}">${d.category}</span>
+            <span class="badge-gray">${d.totalAvailable} soal tersedia</span>
+          </div>
+          <h4>${escapeHtml(d.subcategory)}</h4>
+          <p>${escapeHtml(rumpunNote)}</p>
+          <button type="button" class="btn btn--primary btn--sm" data-start-drill-cat="${escapeHtml(d.category)}" data-start-drill-sub="${escapeHtml(d.subcategory)}">
+            🎯 Mulai Drilling Topik
+          </button>
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-start-drill-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const count = Number(document.getElementById('drillCountSelect').value) || 10;
+        startDrilling(btn.dataset.startDrillCat, btn.dataset.startDrillSub, count);
+      });
+    });
+  }
+
+  document.getElementById('drillFilterRow').querySelectorAll('[data-drill-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      drillCatFilter = btn.dataset.drillCat;
+      document.querySelectorAll('[data-drill-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderDrillingTab();
+    });
+  });
+
+  async function startDrilling(category, subcategory, desiredCount = 10) {
+    try {
+      await loadManifest();
+      const entry = manifestData.drillingCatalog.find(
+        (d) => d.category === category && d.subcategory === subcategory
+      );
+      if (!entry) {
+        alert('Topik drilling tidak ditemukan.');
+        return;
+      }
+
+      setLoading(true, `Menyiapkan soal Drilling: ${subcategory}...`);
+      const loadedFiles = await Promise.all(entry.sourceFiles.map((f) => fetchJsonCached(f)));
+      const pool = [];
+      loadedFiles.forEach((pkt) => {
+        (pkt.questions || []).forEach((q) => {
+          if (q.category === category && q.subcategory === subcategory) pool.push(q);
+        });
+      });
+
+      const picked = shuffleArray(pool).slice(0, Math.min(desiredCount, pool.length));
+      if (!picked.length) throw new Error('Tidak ada soal ditemukan untuk topik ini.');
+
+      const pw = PATHWAYS[profile.pathway] || PATHWAYS.umum;
+      const secPerQ = pw.id === 'netra' ? 78 : 60;
+      const totalSeconds = picked.length * secPerQ;
+
+      const drillPacket = {
+        id: `drill-${Date.now()}`,
+        type: 'DRILL',
+        category,
+        subcategory,
+        title: `Drilling ${category} — ${subcategory}`,
+        description: `Latihan fokus ${picked.length} soal HOTS subkategori ${subcategory}.`,
+        maxScore: picked.length * 5,
+        questions: picked
+      };
+
+      activePacket = drillPacket;
+      currentSession = {
+        packetId: drillPacket.id,
+        type: 'DRILL',
+        drillCategory: category,
+        drillSubcategory: subcategory,
+        pathwayId: pw.id,
+        examMode: 'latihan',
+        totalSeconds,
+        remainingSeconds: totalSeconds,
+        endsAt: Date.now() + totalSeconds * 1000,
+        currentIndex: 0,
+        answers: new Array(picked.length).fill(null),
+        flagged: new Array(picked.length).fill(false),
+        timeSpent: new Array(picked.length).fill(0),
+        showSubcat: true,
+        startedAt: Date.now()
+      };
+      draftChoice = null;
+      announcedMilestones = new Set();
+      questionEnteredAt = Date.now();
+      enterExamUI();
+      announce(`Memulai Drilling ${category} topik ${subcategory}, ${picked.length} soal.`);
+    } catch (err) {
+      alert(`Gagal memuat Drilling: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ===========================
+  // Exam Engine: Start, Resume, Timer, Navigate
   // ===========================
   function flushQuestionTime() {
     if (!currentSession || questionEnteredAt === null) return;
@@ -529,66 +702,78 @@
     return currentSession.remainingSeconds || 0;
   }
 
-  function startNewExam(packetId) {
-    const packet = ALL_PACKETS_MAP[packetId];
-    if (!packet || !packet.questions.length) {
-      alert('Bank soal paket ini belum dimuat lengkap.');
-      return;
+  async function startNewExam(packetId) {
+    try {
+      const packet = await loadPacketById(packetId);
+      activePacket = packet;
+      const pw = PATHWAYS[profile.pathway] || PATHWAYS.umum;
+      const isStrict = profile.examMode === 'bkn';
+      const totalSeconds = (packet.type === 'SKD' ? pw.skdMinutes : pw.skbMinutes) * 60;
+
+      currentSession = {
+        packetId,
+        type: packet.type,
+        pathwayId: pw.id,
+        examMode: isStrict ? 'bkn' : 'latihan',
+        totalSeconds,
+        remainingSeconds: totalSeconds,
+        endsAt: Date.now() + totalSeconds * 1000,
+        currentIndex: 0,
+        answers: new Array(packet.questions.length).fill(null),
+        flagged: new Array(packet.questions.length).fill(false),
+        timeSpent: new Array(packet.questions.length).fill(0),
+        showSubcat: !isStrict && !!profile.showSubcat,
+        startedAt: Date.now()
+      };
+      draftChoice = null;
+      announcedMilestones = new Set();
+      questionEnteredAt = Date.now();
+
+      savedSessions[packetId] = currentSession;
+      saveJSON(STORAGE_KEYS.ACTIVE, savedSessions);
+      enterExamUI();
+      announce(`Ujian ${packet.title} dimulai. ${packet.questions.length} soal, durasi ${Math.round(totalSeconds / 60)} menit.`);
+    } catch (err) {
+      alert(`Gagal memuat paket ujian: ${err.message}`);
     }
-    const pw = PATHWAYS[profile.pathway] || PATHWAYS.umum;
-    const isStrict = profile.examMode === 'bkn';
-    const totalSeconds = (packet.type === 'SKD' ? pw.skdMinutes : pw.skbMinutes) * 60;
-
-    currentSession = {
-      packetId,
-      type: packet.type,
-      pathwayId: pw.id,
-      examMode: isStrict ? 'bkn' : 'latihan',
-      totalSeconds,
-      remainingSeconds: totalSeconds,
-      endsAt: Date.now() + totalSeconds * 1000,
-      currentIndex: 0,
-      answers: new Array(packet.questions.length).fill(null),
-      flagged: new Array(packet.questions.length).fill(false),
-      timeSpent: new Array(packet.questions.length).fill(0),
-      showSubcat: !isStrict && !!profile.showSubcat,
-      startedAt: Date.now()
-    };
-    draftChoice = null;
-    questionEnteredAt = Date.now();
-
-    savedSessions[packetId] = currentSession;
-    saveJSON(STORAGE_KEYS.ACTIVE, savedSessions);
-    enterExamUI();
   }
 
-  function resumeExam(packetId) {
+  async function resumeExam(packetId) {
     const sess = savedSessions[packetId];
     if (!sess) return startNewExam(packetId);
-    currentSession = sess;
-    // Restore wall-clock deadline from remainingSeconds if paused in latihan mode
-    if (currentSession.examMode !== 'bkn' || !currentSession.endsAt) {
-      currentSession.endsAt = Date.now() + (currentSession.remainingSeconds || 0) * 1000;
+    try {
+      activePacket = await loadPacketById(packetId);
+      currentSession = sess;
+      if (currentSession.examMode !== 'bkn' || !currentSession.endsAt) {
+        currentSession.endsAt = Date.now() + (currentSession.remainingSeconds || 0) * 1000;
+      }
+      draftChoice = currentSession.answers[currentSession.currentIndex];
+      announcedMilestones = new Set();
+      questionEnteredAt = Date.now();
+      enterExamUI();
+      announce(`Melanjutkan ${activePacket.title} pada soal nomor ${currentSession.currentIndex + 1}.`);
+    } catch (err) {
+      alert(`Gagal melanjutkan paket: ${err.message}`);
     }
-    draftChoice = currentSession.answers[currentSession.currentIndex];
-    questionEnteredAt = Date.now();
-    enterExamUI();
   }
 
   function enterExamUI() {
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
+    const packet = activePacket;
     const pw = PATHWAYS[currentSession.pathwayId] || PATHWAYS.umum;
     const isStrict = currentSession.examMode === 'bkn';
+    const isDrill = packet.type === 'DRILL';
     paletteFilter = 'ALL';
 
-    document.getElementById('examTypeBadge').textContent = isStrict
-      ? `${packet.type} KETAT BKN`
-      : `${packet.type} LATIHAN`;
+    document.getElementById('examTypeBadge').textContent = isDrill
+      ? 'DRILLING TOPIK'
+      : isStrict
+        ? `${packet.type} KETAT BKN`
+        : `${packet.type} LATIHAN`;
     document.getElementById('examHeaderTitle').textContent = packet.title;
     document.getElementById('examPathwayLabel').textContent = `${pw.label} • ${packet.questions.length} Soal`;
 
-    document.getElementById('toggleSubcatInExamBtn').classList.toggle('hidden', isStrict);
-    document.getElementById('pauseExamBtn').classList.toggle('hidden', isStrict);
+    document.getElementById('toggleSubcatInExamBtn').classList.toggle('hidden', isStrict || isDrill);
+    document.getElementById('pauseExamBtn').classList.toggle('hidden', isStrict || isDrill);
     document.getElementById('skipQBtn').classList.toggle('hidden', !isStrict);
 
     updateSubcatToggleBtn();
@@ -614,7 +799,7 @@
   });
 
   function persistActiveSession() {
-    if (!currentSession) return;
+    if (!currentSession || currentSession.type === 'DRILL') return;
     currentSession.remainingSeconds = getRemainingSeconds();
     savedSessions[currentSession.packetId] = currentSession;
     saveJSON(STORAGE_KEYS.ACTIVE, savedSessions);
@@ -629,12 +814,25 @@
       currentSession.remainingSeconds = rem;
       updateTimerDisplay();
 
+      // Screen-reader time milestones
+      if (rem <= 900 && rem > 895 && !announcedMilestones.has(900)) {
+        announcedMilestones.add(900);
+        announce('Perhatian: Sisa waktu ujian 15 menit lagi.', true);
+      } else if (rem <= 300 && rem > 295 && !announcedMilestones.has(300)) {
+        announcedMilestones.add(300);
+        announce('Perhatian: Sisa waktu ujian 5 menit lagi.', true);
+      } else if (rem <= 60 && rem > 55 && !announcedMilestones.has(60)) {
+        announcedMilestones.add(60);
+        announce('Peringatan terakhir: Sisa waktu 1 menit lagi!', true);
+      }
+
       if (rem % 5 === 0) {
         flushQuestionTime();
         persistActiveSession();
       }
       if (rem <= 0) {
         clearInterval(timerHandle);
+        announce('Waktu ujian telah habis. Jawaban otomatis dikumpulkan.', true);
         finalizeExam(true);
       }
     }, 500);
@@ -675,17 +873,19 @@
   }
 
   function jumpToQuestion(newIdx) {
-    if (!currentSession) return;
+    if (!currentSession || !activePacket) return;
     flushQuestionTime();
     currentSession.currentIndex = newIdx;
     draftChoice = currentSession.answers[newIdx];
     questionEnteredAt = Date.now();
     renderActiveQuestion();
     renderPalette();
+    const q = activePacket.questions[newIdx];
+    announce(`Soal ${newIdx + 1} dari ${activePacket.questions.length}, kategori ${q.category}`);
   }
 
   function renderActiveQuestion() {
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
+    const packet = activePacket;
     const idx = currentSession.currentIndex;
     const q = packet.questions[idx];
     const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -736,14 +936,14 @@
 
       if (isFiguralGrid) {
         return `
-          <button type="button" class="${cls.join(' ')}" data-opt-idx="${oIdx}">
+          <button type="button" role="radio" aria-checked="${isSelected}" aria-label="Pilihan ${letters[oIdx]}" class="${cls.join(' ')}" data-opt-idx="${oIdx}">
             <span class="opt-letter">${letters[oIdx]}</span>
-            <div class="fig-opt-svg">${q.optionSvgs[oIdx]}</div>
+            <div class="fig-opt-svg" aria-hidden="true">${q.optionSvgs[oIdx]}</div>
           </button>
         `;
       }
       return `
-        <button type="button" class="${cls.join(' ')}" data-opt-idx="${oIdx}">
+        <button type="button" role="radio" aria-checked="${isSelected}" class="${cls.join(' ')}" data-opt-idx="${oIdx}">
           <span class="opt-letter">${letters[oIdx]}</span>
           <span>${escapeHtml(opt)}</span>
         </button>
@@ -765,25 +965,29 @@
     const flagBtn = document.getElementById('flagQBtn');
     const isFlag = currentSession.flagged[idx];
     flagBtn.classList.toggle('is-flagged', isFlag);
+    flagBtn.setAttribute('aria-pressed', String(isFlag));
     flagBtn.textContent = isFlag ? '⚑ Ditandai Ragu' : '⚑ Ragu-ragu';
   }
 
   function selectOption(optIdx) {
     if (!currentSession) return;
+    const letter = ['A', 'B', 'C', 'D', 'E'][optIdx];
     if (currentSession.examMode === 'bkn') {
       draftChoice = optIdx;
       renderActiveQuestion();
+      announce(`Pilihan ${letter} dipilih sementara. Tekan Simpan dan Lanjutkan untuk menyimpan.`);
     } else {
       currentSession.answers[currentSession.currentIndex] = optIdx;
       draftChoice = optIdx;
       persistActiveSession();
       renderActiveQuestion();
       renderPalette();
+      announce(`Jawaban ${letter} tersimpan.`);
     }
   }
 
   function renderPalette() {
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
+    const packet = activePacket;
     const total = packet.questions.length;
     const answered = currentSession.answers.filter((a) => a !== null).length;
     const flagged = currentSession.flagged.filter(Boolean).length;
@@ -811,11 +1015,12 @@
       else if (ans !== null) cls.push('answered');
       if (i === currentSession.currentIndex) cls.push('current');
 
+      const stText = flg ? 'ragu-ragu' : ans !== null ? 'sudah dijawab' : 'belum dijawab';
       const titleAttr = currentSession.showSubcat
-        ? `Soal ${i + 1} (${q.category} — ${escapeHtml(q.subcategory)})`
-        : `Soal ${i + 1} (${q.category})`;
+        ? `Soal ${i + 1} (${q.category} — ${escapeHtml(q.subcategory)}, ${stText})`
+        : `Soal ${i + 1} (${q.category}, ${stText})`;
 
-      html.push(`<button type="button" class="${cls.join(' ')}" data-jump-idx="${i}" title="${titleAttr}">${i + 1}</button>`);
+      html.push(`<button type="button" class="${cls.join(' ')}" data-jump-idx="${i}" title="${titleAttr}" aria-label="${titleAttr}">${i + 1}</button>`);
     }
 
     grid.innerHTML = html.length
@@ -827,7 +1032,6 @@
     });
   }
 
-  // Exam Navigation Buttons
   document.getElementById('prevQBtn').addEventListener('click', () => {
     if (currentSession && currentSession.currentIndex > 0) {
       jumpToQuestion(currentSession.currentIndex - 1);
@@ -835,14 +1039,12 @@
   });
 
   document.getElementById('nextQBtn').addEventListener('click', () => {
-    if (!currentSession) return;
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
-    // Commit draft in strict BKN mode
+    if (!currentSession || !activePacket) return;
     if (currentSession.examMode === 'bkn' && draftChoice !== null) {
       currentSession.answers[currentSession.currentIndex] = draftChoice;
       persistActiveSession();
     }
-    if (currentSession.currentIndex < packet.questions.length - 1) {
+    if (currentSession.currentIndex < activePacket.questions.length - 1) {
       jumpToQuestion(currentSession.currentIndex + 1);
     } else {
       renderPalette();
@@ -851,10 +1053,9 @@
   });
 
   document.getElementById('skipQBtn').addEventListener('click', () => {
-    if (!currentSession) return;
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
+    if (!currentSession || !activePacket) return;
     draftChoice = currentSession.answers[currentSession.currentIndex];
-    if (currentSession.currentIndex < packet.questions.length - 1) {
+    if (currentSession.currentIndex < activePacket.questions.length - 1) {
       jumpToQuestion(currentSession.currentIndex + 1);
     }
   });
@@ -866,6 +1067,7 @@
     persistActiveSession();
     renderActiveQuestion();
     renderPalette();
+    announce(currentSession.flagged[i] ? 'Soal ditandai ragu-ragu.' : 'Tanda ragu-ragu dihapus.');
   });
 
   document.getElementById('clearQBtn').addEventListener('click', () => {
@@ -875,6 +1077,7 @@
     persistActiveSession();
     renderActiveQuestion();
     renderPalette();
+    announce('Pilihan jawaban dihapus.');
   });
 
   document.getElementById('fontDecBtn').addEventListener('click', () => {
@@ -893,24 +1096,24 @@
     flushQuestionTime();
     persistActiveSession();
     currentSession = null;
+    activePacket = null;
     questionEnteredAt = null;
     renderLobbyPackets();
     showView('lobby');
   });
 
-  // Safe Keyboard Shortcuts (ignores Cmd/Ctrl/Alt & text inputs!)
+  // Safe Keyboard Shortcuts
   document.addEventListener('keydown', (e) => {
+    if (activeModalEl) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (examView.classList.contains('hidden') || !currentSession) return;
-    if (!document.getElementById('confirmSubmitModal').classList.contains('hidden')) return;
+    if (examView.classList.contains('hidden') || !currentSession || !activePacket) return;
 
     const key = e.key.toLowerCase();
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
     if (['a', 'b', 'c', 'd', 'e'].includes(key)) {
       selectOption(['a', 'b', 'c', 'd', 'e'].indexOf(key));
-    } else if (e.key === 'ArrowRight' && currentSession.currentIndex < packet.questions.length - 1) {
+    } else if (e.key === 'ArrowRight' && currentSession.currentIndex < activePacket.questions.length - 1) {
       jumpToQuestion(currentSession.currentIndex + 1);
     } else if (e.key === 'ArrowLeft' && currentSession.currentIndex > 0) {
       jumpToQuestion(currentSession.currentIndex - 1);
@@ -926,8 +1129,7 @@
   // Confirm Submit Modal
   const confirmSubmitModal = document.getElementById('confirmSubmitModal');
   function openConfirmSubmitModal() {
-    const packet = ALL_PACKETS_MAP[currentSession.packetId];
-    const total = packet.questions.length;
+    const total = activePacket.questions.length;
     const answered = currentSession.answers.filter((a) => a !== null).length;
     const flagged = currentSession.flagged.filter(Boolean).length;
     const empty = total - answered;
@@ -937,12 +1139,12 @@
       <div class="ss-item ss-amber"><strong>${flagged}</strong><span>Ragu-ragu</span></div>
       <div class="ss-item ss-gray"><strong>${empty}</strong><span>Kosong</span></div>
     `;
-    confirmSubmitModal.classList.remove('hidden');
+    openModal(confirmSubmitModal);
   }
 
   document.getElementById('submitExamBtn').addEventListener('click', openConfirmSubmitModal);
   document.getElementById('confirmFinishNowBtn').addEventListener('click', () => {
-    confirmSubmitModal.classList.add('hidden');
+    closeModal(confirmSubmitModal);
     finalizeExam(false);
   });
 
@@ -953,7 +1155,7 @@
     clearInterval(timerHandle);
     flushQuestionTime();
     const sess = currentSession;
-    const packet = ALL_PACKETS_MAP[sess.packetId];
+    const packet = activePacket;
     const pw = PATHWAYS[sess.pathwayId] || PATHWAYS.umum;
 
     const scores = { TWK: 0, TIU: 0, TKP: 0, SKB: 0 };
@@ -994,7 +1196,9 @@
 
     const totalScore = packet.type === 'SKD'
       ? scores.TWK + scores.TIU + scores.TKP
-      : scores.SKB;
+      : packet.type === 'SKB'
+        ? scores.SKB
+        : Object.values(scores).reduce((a, b) => a + b, 0);
     const maxScore = packet.maxScore;
     const scale100 = (totalScore / maxScore) * 100;
 
@@ -1015,7 +1219,7 @@
         if (!okTkp) failedList.push(`TKP (${scores.TKP} < ${pw.tkpMin})`);
         verdictNote = passed
           ? `Selamat ${profile.name}! Ketiga subtes memenuhi nilai ambang batas jalur ${pw.label}. Pertahankan skor tinggi untuk menembus peringkat 3× formasi menuju SKB.`
-          : `Belum memenuhi ambang batas jalur ${pw.label} pada: ${failedList.join(', ')}. Fokuskan drilling pada subkategori prioritas di bawah.`;
+          : `Belum memenuhi ambang batas jalur ${pw.label} pada: ${failedList.join(', ')}. Klik tombol Drilling pada rekomendasi materi di bawah untuk langsung melatih topik terlemah!`;
       } else {
         const okTotal = totalScore >= pw.totalMin;
         const okTiu = scores.TIU >= pw.tiuMin;
@@ -1024,6 +1228,9 @@
           ? `Selamat ${profile.name}! Nilai kumulatif (${totalScore} ≥ ${pw.totalMin}) dan TIU (${scores.TIU} ≥ ${pw.tiuMin}) memenuhi ambang batas jalur ${pw.label}.`
           : `Belum memenuhi syarat jalur ${pw.label} (Syarat: Kumulatif ≥ ${pw.totalMin} dan TIU ≥ ${pw.tiuMin}).`;
       }
+    } else if (packet.type === 'DRILL') {
+      passed = scale100 >= 75;
+      verdictNote = `Sesi Drilling ${packet.subcategory} selesai dengan penguasaan ${scale100.toFixed(1)}% (${totalScore}/${maxScore} poin). ${passed ? 'Penguasaan topik ini sudah kuat!' : 'Pelajari pembahasan di bawah lalu ulangi drilling hingga ≥ 75%.'}`;
     } else {
       verdictNote = `Skor SKB CAT milik ${profile.name} adalah ${totalScore}/${maxScore} (Skala 100: ${scale100.toFixed(2)}). SKB memiliki bobot 60% pada integrasi nilai akhir CPNS.`;
     }
@@ -1035,6 +1242,9 @@
       packetId: packet.id,
       packetTitle: packet.title,
       type: packet.type,
+      drillCategory: sess.drillCategory || null,
+      drillSubcategory: sess.drillSubcategory || null,
+      drillQuestions: packet.type === 'DRILL' ? packet.questions : null,
       examMode: sess.examMode || 'latihan',
       pathwayId: pw.id,
       pathwayLabel: pw.label,
@@ -1062,18 +1272,21 @@
     if (historyList.length > 30) historyList = historyList.slice(0, 30);
     saveJSON(STORAGE_KEYS.HISTORY, historyList);
 
-    delete savedSessions[packet.id];
-    saveJSON(STORAGE_KEYS.ACTIVE, savedSessions);
+    if (packet.type !== 'DRILL') {
+      delete savedSessions[packet.id];
+      saveJSON(STORAGE_KEYS.ACTIVE, savedSessions);
+    }
     currentSession = null;
+    activePacket = null;
     questionEnteredAt = null;
     draftChoice = null;
 
     renderLobbyPackets();
-    openEvaluation(record);
+    openEvaluation(record, packet);
   }
 
   // ===========================
-  // Render Evaluation View (with Cascaded Dynamic Filters!)
+  // Render Evaluation View (with 1-Click Drilling on Weakest Topics!)
   // ===========================
   function populateSubcatFilterForCategory(packet, selectedCat) {
     const revSub = document.getElementById('revSubcatFilter');
@@ -1087,156 +1300,190 @@
     revSub.value = 'ALL';
   }
 
-  function openEvaluation(rec) {
-    currentEvalRecord = rec;
-    const packet = ALL_PACKETS_MAP[rec.packetId];
-    const pw = PATHWAYS[rec.pathwayId] || PATHWAYS.umum;
+  async function openEvaluation(rec, preloadedPacket = null) {
+    try {
+      let packet = preloadedPacket;
+      if (!packet) {
+        if (rec.type === 'DRILL' && rec.drillQuestions) {
+          packet = { id: rec.packetId, type: 'DRILL', title: rec.packetTitle, maxScore: rec.maxScore, questions: rec.drillQuestions };
+        } else {
+          packet = await loadPacketById(rec.packetId);
+        }
+      }
+      currentEvalRecord = rec;
+      currentEvalPacket = packet;
 
-    const banner = document.getElementById('verdictBanner');
-    banner.className = 'verdict-banner ' + (rec.type === 'SKB' ? 'info' : rec.passed ? 'pass' : 'fail');
-    const modeTxt = rec.examMode === 'bkn' ? 'Mode Ketat BKN' : 'Mode Latihan';
-    document.getElementById('evalMetaChip').textContent =
-      `${rec.userName} • ${rec.packetTitle} • ${rec.pathwayLabel} (${modeTxt})${rec.isTimeout ? ' • Waktu Habis' : ''}`;
-    document.getElementById('evalVerdictTitle').textContent =
-      rec.type === 'SKB'
-        ? `EVALUASI SKB CAT SELESAI (${rec.scale100.toFixed(1)} / 100)`
-        : rec.passed
-          ? '✓ LULUS AMBANG BATAS (PASSING GRADE)'
-          : '✕ BELUM MEMENUHI AMBANG BATAS';
-    document.getElementById('evalVerdictSubtitle').textContent = rec.verdictNote;
-    document.getElementById('evalTotalScore').textContent = rec.totalScore;
-    document.getElementById('evalMaxScore').textContent = `dari ${rec.maxScore}`;
+      const pw = PATHWAYS[rec.pathwayId] || PATHWAYS.umum;
+      const banner = document.getElementById('verdictBanner');
+      banner.className = 'verdict-banner ' + (rec.type === 'SKB' ? 'info' : rec.passed ? 'pass' : 'fail');
+      const modeTxt = rec.type === 'DRILL' ? 'Mode Drilling' : rec.examMode === 'bkn' ? 'Mode Ketat BKN' : 'Mode Latihan';
+      document.getElementById('evalMetaChip').textContent =
+        `${rec.userName} • ${rec.packetTitle} • ${rec.pathwayLabel} (${modeTxt})${rec.isTimeout ? ' • Waktu Habis' : ''}`;
+      document.getElementById('evalVerdictTitle').textContent =
+        rec.type === 'DRILL'
+          ? `DRILLING SELESAI — PENGUASAAN ${rec.scale100.toFixed(1)}%`
+          : rec.type === 'SKB'
+            ? `EVALUASI SKB CAT SELESAI (${rec.scale100.toFixed(1)} / 100)`
+            : rec.passed
+              ? '✓ LULUS AMBANG BATAS (PASSING GRADE)'
+              : '✕ BELUM MEMENUHI AMBANG BATAS';
+      document.getElementById('evalVerdictSubtitle').textContent = rec.verdictNote;
+      document.getElementById('evalTotalScore').textContent = rec.totalScore;
+      document.getElementById('evalMaxScore').textContent = `dari ${rec.maxScore}`;
 
-    const catGrid = document.getElementById('evalCategoryGrid');
-    if (rec.type === 'SKD') {
-      const specs = [
-        { key: 'TWK', label: 'Tes Wawasan Kebangsaan', color: '#1464D6', pg: pw.twkMin },
-        { key: 'TIU', label: 'Tes Intelegensia Umum', color: '#4F46E5', pg: pw.tiuMin },
-        { key: 'TKP', label: 'Tes Karakteristik Pribadi', color: '#10B981', pg: pw.tkpMin }
-      ];
-      catGrid.innerHTML = specs.map((sp) => {
-        const sc = rec.scores[sp.key] || 0;
-        const mx = rec.maxByCat[sp.key] || 1;
-        const pct = Math.min(100, (sc / mx) * 100);
-        const pgPct = sp.pg ? Math.min(100, (sp.pg / mx) * 100) : null;
-        const ok = sp.pg ? sc >= sp.pg : true;
-        return `
+      const catGrid = document.getElementById('evalCategoryGrid');
+      if (rec.type === 'SKD') {
+        const specs = [
+          { key: 'TWK', label: 'Tes Wawasan Kebangsaan', color: '#1464D6', pg: pw.twkMin },
+          { key: 'TIU', label: 'Tes Intelegensia Umum', color: '#4F46E5', pg: pw.tiuMin },
+          { key: 'TKP', label: 'Tes Karakteristik Pribadi', color: '#10B981', pg: pw.tkpMin }
+        ];
+        catGrid.innerHTML = specs.map((sp) => {
+          const sc = rec.scores[sp.key] || 0;
+          const mx = rec.maxByCat[sp.key] || 1;
+          const pct = Math.min(100, (sc / mx) * 100);
+          const pgPct = sp.pg ? Math.min(100, (sp.pg / mx) * 100) : null;
+          const ok = sp.pg ? sc >= sp.pg : true;
+          return `
+            <div class="ec-card">
+              <div class="ec-head">
+                <span class="cat-pill ${catClass(sp.key)}">${sp.key}</span>
+                ${sp.pg
+                  ? `<span class="${ok ? 'badge-pass' : 'badge-fail'}">${ok ? '✓ Lulus PG' : '✕ Di Bawah PG'}</span>`
+                  : `<span class="badge-blue">Kumulatif</span>`
+                }
+              </div>
+              <div class="ec-score">${sc} <small>/ ${mx}</small></div>
+              <div class="ec-pg">${sp.label}${sp.pg ? ` • Ambang Batas: <strong>${sp.pg}</strong>` : ''}</div>
+              <div class="pg-bar-wrap">
+                <div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:${sp.color};"></div>
+                ${pgPct !== null ? `<div class="pg-marker" style="left:${pgPct.toFixed(1)}%;" title="Ambang batas ${sp.pg}"></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (rec.type === 'DRILL') {
+        const pct = Math.min(100, rec.scale100);
+        catGrid.innerHTML = `
           <div class="ec-card">
-            <div class="ec-head">
-              <span class="cat-pill ${catClass(sp.key)}">${sp.key}</span>
-              ${sp.pg
-                ? `<span class="${ok ? 'badge-pass' : 'badge-fail'}">${ok ? '✓ Lulus PG' : '✕ Di Bawah PG'}</span>`
-                : `<span class="badge-blue">Kumulatif</span>`
-              }
+            <div class="ec-head"><span class="cat-pill ${catClass(rec.drillCategory)}">${rec.drillCategory || 'DRILL'}</span><span class="${pct >= 75 ? 'badge-pass' : 'badge-amber'}">${pct >= 75 ? 'Kuat' : 'Perlu Latihan'}</span></div>
+            <div class="ec-score">${rec.totalScore} <small>/ ${rec.maxScore}</small></div>
+            <div class="ec-pg">Topik: <strong>${escapeHtml(rec.drillSubcategory || '')}</strong> (${pct.toFixed(1)}%)</div>
+            <div class="pg-bar-wrap"><div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:${pct >= 75 ? '#10B981' : '#F59E0B'};"></div></div>
+          </div>
+        `;
+      } else {
+        const pct = Math.min(100, (rec.totalScore / rec.maxScore) * 100);
+        const contrib60 = (rec.scale100 * 0.6).toFixed(2);
+        catGrid.innerHTML = `
+          <div class="ec-card">
+            <div class="ec-head"><span class="cat-pill skb">SKB CAT</span><span class="badge-blue">${packet.isNumericHeavy ? '80 Soal Hitungan' : '100 Soal Teknis'}</span></div>
+            <div class="ec-score">${rec.totalScore} <small>/ ${rec.maxScore}</small></div>
+            <div class="ec-pg">Persentase Benar: <strong>${pct.toFixed(1)}%</strong></div>
+            <div class="pg-bar-wrap"><div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:#F59E0B;"></div></div>
+          </div>
+          <div class="ec-card">
+            <div class="ec-head"><span class="cat-pill twk">KONTRIBUSI AKHIR</span><span class="badge-pass">Bobot 60%</span></div>
+            <div class="ec-score">${contrib60} <small>/ 60.00 poin</small></div>
+            <div class="ec-pg">Nilai mentah skala 100: <strong>${rec.scale100.toFixed(2)}</strong></div>
+            <div class="pg-bar-wrap"><div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:#1464D6;"></div></div>
+          </div>
+        `;
+      }
+
+      const avgSec = (rec.timeUsed / rec.totalQuestions).toFixed(1);
+      document.getElementById('evalKpiRow').innerHTML = `
+        <div class="kpi-card"><span>Waktu Terpakai</span><strong>${formatHMS(rec.timeUsed)}</strong></div>
+        <div class="kpi-card"><span>Rata-rata / Soal</span><strong>${avgSec} detik</strong></div>
+        <div class="kpi-card"><span>Jawaban Benar / Poin 5</span><strong>${rec.optimalCount} / ${rec.totalQuestions}</strong></div>
+        <div class="kpi-card"><span>Tidak Dijawab (Kosong)</span><strong>${rec.emptyCount} soal</strong></div>
+      `;
+
+      const subWrap = document.getElementById('subcatBreakdownList');
+      subWrap.innerHTML = rec.subcatArray.map((s) => {
+        const pct = Math.round((s.earned / s.max) * 100);
+        const color = pct >= 75 ? '#10B981' : pct >= 55 ? '#F59E0B' : '#DC2626';
+        const tag = pct >= 75 ? '<span class="badge-pass">Kuat</span>' : pct >= 55 ? '<span class="badge-amber">Cukup</span>' : '<span class="badge-fail">Perlu Drilling</span>';
+        return `
+          <div class="sb-item">
+            <div class="sb-top">
+              <div class="sb-top-left">
+                <span class="cat-pill ${catClass(s.category)}">${s.category}</span>
+                <strong>${escapeHtml(s.subcategory)}</strong>
+                <span style="color:#64748B;font-size:0.78rem;">(${s.count} soal)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong>${s.earned}/${s.max} (${pct}%)</strong>
+                ${tag}
+              </div>
             </div>
-            <div class="ec-score">${sc} <small>/ ${mx}</small></div>
-            <div class="ec-pg">${sp.label}${sp.pg ? ` • Ambang Batas: <strong>${sp.pg}</strong>` : ''}</div>
-            <div class="pg-bar-wrap">
-              <div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:${sp.color};"></div>
-              ${pgPct !== null ? `<div class="pg-marker" style="left:${pgPct.toFixed(1)}%;" title="Ambang batas ${sp.pg}"></div>` : ''}
-            </div>
+            <div class="sb-bar"><div class="sb-fill" style="width:${pct}%;background:${color};"></div></div>
           </div>
         `;
       }).join('');
-    } else {
-      const pct = Math.min(100, (rec.totalScore / rec.maxScore) * 100);
-      const contrib60 = (rec.scale100 * 0.6).toFixed(2);
-      catGrid.innerHTML = `
-        <div class="ec-card">
-          <div class="ec-head"><span class="cat-pill skb">SKB CAT</span><span class="badge-blue">${packet.isNumericHeavy ? '80 Soal Hitungan' : '100 Soal Teknis'}</span></div>
-          <div class="ec-score">${rec.totalScore} <small>/ ${rec.maxScore}</small></div>
-          <div class="ec-pg">Persentase Benar: <strong>${pct.toFixed(1)}%</strong></div>
-          <div class="pg-bar-wrap"><div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:#F59E0B;"></div></div>
-        </div>
-        <div class="ec-card">
-          <div class="ec-head"><span class="cat-pill twk">KONTRIBUSI AKHIR</span><span class="badge-pass">Bobot 60%</span></div>
-          <div class="ec-score">${contrib60} <small>/ 60.00 poin</small></div>
-          <div class="ec-pg">Nilai mentah skala 100: <strong>${rec.scale100.toFixed(2)}</strong></div>
-          <div class="pg-bar-wrap"><div class="pg-bar-fill" style="width:${pct.toFixed(1)}%;background:#1464D6;"></div></div>
-        </div>
-      `;
+
+      // Weakest 3 Recommendations with 1-CLICK DRILLING BUTTON!
+      const weakest = [...rec.subcatArray]
+        .sort((a, b) => (a.earned / a.max) - (b.earned / b.max))
+        .slice(0, 3);
+      const recoWrap = document.getElementById('weakestRecommendations');
+      recoWrap.innerHTML = weakest.map((w, i) => {
+        const pct = Math.round((w.earned / w.max) * 100);
+        return `
+          <div class="reco-item">
+            <strong>#${i + 1} ${w.category} — ${escapeHtml(w.subcategory)}</strong>
+            <span>Penguasaan <b>${pct}%</b> (${w.earned}/${w.max} poin).</span>
+            <button type="button" class="btn btn--outline btn--sm reco-drill-btn no-print" data-reco-cat="${escapeHtml(w.category)}" data-reco-sub="${escapeHtml(w.subcategory)}">
+              🎯 Latih Topik Ini (10 Soal)
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      recoWrap.querySelectorAll('[data-reco-sub]').forEach((btn) => {
+        btn.addEventListener('click', () => startDrilling(btn.dataset.recoCat, btn.dataset.recoSub, 10));
+      });
+
+      const slowest = rec.timeSpent
+        .map((sec, idx) => ({ idx, sec, q: packet.questions[idx] }))
+        .filter((x) => x.q)
+        .sort((a, b) => b.sec - a.sec)
+        .slice(0, 5);
+
+      document.getElementById('slowestQuestionsList').innerHTML = slowest.map((item) => {
+        const ans = rec.answers[item.idx];
+        const earned = ans === null ? 0 : (item.q.category === 'TKP' ? item.q.scores[ans] : (ans === item.q.correct ? 5 : 0));
+        return `
+          <div class="slow-item">
+            <div>
+              <strong>Soal #${item.idx + 1} (${item.q.category} • ${escapeHtml(item.q.subcategory)})</strong>
+              <span style="color:#64748B;">Hasil: +${earned} poin</span>
+            </div>
+            <span class="badge-amber">${formatDurationShort(item.sec)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const revCat = document.getElementById('revCatFilter');
+      const cats = [...new Set(packet.questions.map((q) => q.category))];
+      revCat.innerHTML = `<option value="ALL">Semua Kategori (${packet.questions.length})</option>` +
+        cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+      revCat.value = 'ALL';
+      populateSubcatFilterForCategory(packet, 'ALL');
+      document.getElementById('revStatusFilter').value = 'ALL';
+      renderReviewList();
+
+      showView('evaluation');
+      announce(`Evaluasi selesai. Skor total Anda ${rec.totalScore} dari ${rec.maxScore}.`);
+    } catch (err) {
+      alert(`Gagal membuka evaluasi: ${err.message}`);
     }
-
-    const avgSec = (rec.timeUsed / rec.totalQuestions).toFixed(1);
-    document.getElementById('evalKpiRow').innerHTML = `
-      <div class="kpi-card"><span>Waktu Terpakai</span><strong>${formatHMS(rec.timeUsed)}</strong></div>
-      <div class="kpi-card"><span>Rata-rata / Soal</span><strong>${avgSec} detik</strong></div>
-      <div class="kpi-card"><span>Jawaban Benar / Poin 5</span><strong>${rec.optimalCount} / ${rec.totalQuestions}</strong></div>
-      <div class="kpi-card"><span>Tidak Dijawab (Kosong)</span><strong>${rec.emptyCount} soal</strong></div>
-    `;
-
-    const subWrap = document.getElementById('subcatBreakdownList');
-    subWrap.innerHTML = rec.subcatArray.map((s) => {
-      const pct = Math.round((s.earned / s.max) * 100);
-      const color = pct >= 75 ? '#10B981' : pct >= 55 ? '#F59E0B' : '#DC2626';
-      const tag = pct >= 75 ? '<span class="badge-pass">Kuat</span>' : pct >= 55 ? '<span class="badge-amber">Cukup</span>' : '<span class="badge-fail">Perlu Drilling</span>';
-      return `
-        <div class="sb-item">
-          <div class="sb-top">
-            <div class="sb-top-left">
-              <span class="cat-pill ${catClass(s.category)}">${s.category}</span>
-              <strong>${escapeHtml(s.subcategory)}</strong>
-              <span style="color:#64748B;font-size:0.78rem;">(${s.count} soal)</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong>${s.earned}/${s.max} (${pct}%)</strong>
-              ${tag}
-            </div>
-          </div>
-          <div class="sb-bar"><div class="sb-fill" style="width:${pct}%;background:${color};"></div></div>
-        </div>
-      `;
-    }).join('');
-
-    const weakest = [...rec.subcatArray]
-      .sort((a, b) => (a.earned / a.max) - (b.earned / b.max))
-      .slice(0, 3);
-    document.getElementById('weakestRecommendations').innerHTML = weakest.map((w, i) => {
-      const pct = Math.round((w.earned / w.max) * 100);
-      return `
-        <div class="reco-item">
-          <strong>#${i + 1} ${w.category} — ${escapeHtml(w.subcategory)}</strong>
-          <span>Penguasaan saat ini <b>${pct}%</b> (${w.earned}/${w.max} poin). Pelajari pembahasan salah pada filter subkategori di bawah.</span>
-        </div>
-      `;
-    }).join('');
-
-    const slowest = rec.timeSpent
-      .map((sec, idx) => ({ idx, sec, q: packet.questions[idx] }))
-      .sort((a, b) => b.sec - a.sec)
-      .slice(0, 5);
-
-    document.getElementById('slowestQuestionsList').innerHTML = slowest.map((item) => {
-      const ans = rec.answers[item.idx];
-      const earned = ans === null ? 0 : (item.q.category === 'TKP' ? item.q.scores[ans] : (ans === item.q.correct ? 5 : 0));
-      return `
-        <div class="slow-item">
-          <div>
-            <strong>Soal #${item.idx + 1} (${item.q.category} • ${escapeHtml(item.q.subcategory)})</strong>
-            <span style="color:#64748B;">Hasil: +${earned} poin</span>
-          </div>
-          <span class="badge-amber">${formatDurationShort(item.sec)}</span>
-        </div>
-      `;
-    }).join('');
-
-    // Populate cascaded Review Filters
-    const revCat = document.getElementById('revCatFilter');
-    const cats = [...new Set(packet.questions.map((q) => q.category))];
-    revCat.innerHTML = `<option value="ALL">Semua Kategori (${packet.questions.length})</option>` +
-      cats.map((c) => `<option value="${c}">${c}</option>`).join('');
-    revCat.value = 'ALL';
-    populateSubcatFilterForCategory(packet, 'ALL');
-    document.getElementById('revStatusFilter').value = 'ALL';
-    renderReviewList();
-
-    showView('evaluation');
   }
 
   function renderReviewList() {
-    if (!currentEvalRecord) return;
+    if (!currentEvalRecord || !currentEvalPacket) return;
     const rec = currentEvalRecord;
-    const packet = ALL_PACKETS_MAP[rec.packetId];
+    const packet = currentEvalPacket;
     const catVal = document.getElementById('revCatFilter').value;
     const subVal = document.getElementById('revSubcatFilter').value;
     const stVal = document.getElementById('revStatusFilter').value;
@@ -1324,9 +1571,8 @@
   }
 
   document.getElementById('revCatFilter').addEventListener('change', (e) => {
-    if (!currentEvalRecord) return;
-    const packet = ALL_PACKETS_MAP[currentEvalRecord.packetId];
-    populateSubcatFilterForCategory(packet, e.target.value);
+    if (!currentEvalPacket) return;
+    populateSubcatFilterForCategory(currentEvalPacket, e.target.value);
     renderReviewList();
   });
 
@@ -1342,14 +1588,19 @@
   });
 
   document.getElementById('retakeExamBtn').addEventListener('click', () => {
-    if (currentEvalRecord) startNewExam(currentEvalRecord.packetId);
+    if (!currentEvalRecord) return;
+    if (currentEvalRecord.type === 'DRILL') {
+      startDrilling(currentEvalRecord.drillCategory, currentEvalRecord.drillSubcategory, currentEvalRecord.totalQuestions);
+    } else {
+      startNewExam(currentEvalRecord.packetId);
+    }
   });
 
   document.getElementById('goIntegrationBtn').addEventListener('click', () => {
     if (currentEvalRecord) {
       if (currentEvalRecord.type === 'SKD') {
         document.getElementById('intSkdInput').value = currentEvalRecord.totalScore;
-      } else {
+      } else if (currentEvalRecord.type === 'SKB') {
         document.getElementById('intSkbInput').value = currentEvalRecord.totalScore;
         document.getElementById('intSkbMaxSelect').value = String(currentEvalRecord.maxScore);
       }
@@ -1357,6 +1608,102 @@
     showView('lobby');
     switchLobbyTab('riwayat');
   });
+
+  // ===========================
+  // Progress Trend SVG Chart (Riwayat Tab)
+  // ===========================
+  function renderProgressChart() {
+    const body = document.getElementById('progressChartBody');
+    const badge = document.getElementById('progressDeltaBadge');
+    const skdRuns = historyList.filter((h) => h.type === 'SKD').slice(0, 10).reverse();
+
+    if (!skdRuns.length) {
+      badge.textContent = 'Belum Ada Data SKD';
+      badge.className = 'badge-gray';
+      body.innerHTML = `<p style="color:#64748B;font-size:0.86rem;text-align:center;padding:18px 0;">Kerjakan minimal 1 paket Tryout SKD untuk menampilkan grafik perkembangan skor Anda di sini.</p>`;
+      return;
+    }
+
+    const first = skdRuns[0].totalScore;
+    const latest = skdRuns[skdRuns.length - 1].totalScore;
+    const delta = latest - first;
+    if (skdRuns.length === 1) {
+      badge.textContent = `Percobaan #1: ${latest} poin`;
+      badge.className = 'badge-blue';
+    } else {
+      badge.textContent = `${delta >= 0 ? '+' : ''}${delta} poin (${first} → ${latest})`;
+      badge.className = delta >= 0 ? 'badge-pass' : 'badge-fail';
+    }
+
+    const W = 720;
+    const H = 210;
+    const padL = 44;
+    const padR = 26;
+    const padT = 26;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxY = 550;
+
+    const toX = (i) => (skdRuns.length === 1 ? padL + plotW / 2 : padL + (i / (skdRuns.length - 1)) * plotW);
+    const toY = (val) => padT + plotH - (Math.min(maxY, Math.max(0, val)) / maxY) * plotH;
+
+    const pgY = toY(311);
+    const pts = skdRuns.map((r, i) => ({ x: toX(i), y: toY(r.totalScore), r, idx: i }));
+    const polyPts = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const areaPath = pts.length > 1
+      ? `M ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ` +
+        pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ') +
+        ` L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+      : '';
+
+    const gridYs = [0, 150, 311, 450, 550];
+    const gridHtml = gridYs.map((v) => {
+      const y = toY(v);
+      const isPg = v === 311;
+      return `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+              stroke="${isPg ? '#F59E0B' : '#E2E8F0'}" stroke-width="${isPg ? '1.8' : '1'}"
+              stroke-dasharray="${isPg ? '6 4' : '3 3'}" />
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="${isPg ? '800' : '600'}" fill="${isPg ? '#B45309' : '#64748B'}">${v}</text>
+      `;
+    }).join('');
+
+    const nodesHtml = pts.map((p) => {
+      const fill = p.r.passed ? '#10B981' : '#DC2626';
+      const lbl = p.r.packetId.toUpperCase();
+      return `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="${fill}" stroke="#FFFFFF" stroke-width="2.5">
+          <title>${escapeHtml(p.r.packetTitle)} — Total: ${p.r.totalScore} (TWK ${p.r.scores.TWK}, TIU ${p.r.scores.TIU}, TKP ${p.r.scores.TKP})</title>
+        </circle>
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0B254B">${p.r.totalScore}</text>
+        <text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B">#${p.idx + 1} (${lbl})</text>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      <div class="progress-chart-wrap">
+        <svg class="progress-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren progres skor tryout SKD">
+          <defs>
+            <linearGradient id="progGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1464D6" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#1464D6" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${areaPath ? `<path d="${areaPath}" fill="url(#progGrad)" />` : ''}
+          ${pts.length > 1 ? `<polyline points="${polyPts}" fill="none" stroke="#1464D6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${nodesHtml}
+          <text x="${W - padR}" y="${(pgY - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="800" fill="#B45309">Ambang Batas 311</text>
+        </svg>
+      </div>
+      <div class="chart-legend-row">
+        <span><i class="cl-dot" style="background:#10B981;"></i> Lulus Passing Grade</span>
+        <span><i class="cl-dot" style="background:#DC2626;"></i> Belum Lulus PG</span>
+        <span><i class="cl-dot" style="background:#F59E0B;"></i> Garis Referensi 311</span>
+      </div>
+    `;
+  }
 
   // ===========================
   // History & 40/60 Integration Calculator (CAT + Non-CAT)
@@ -1401,7 +1748,7 @@
     if (!historyList.length) {
       wrap.innerHTML = `
         <div class="eval-panel" style="text-align:center;color:#64748B;">
-          Belum ada riwayat ujian. Kerjakan salah satu paket SKD atau SKB terlebih dahulu untuk melihat riwayat &amp; integrasi nilai otomatis!
+          Belum ada riwayat ujian. Kerjakan salah satu paket SKD, SKB, atau Drilling Topik untuk melihat riwayat &amp; grafik progres otomatis!
         </div>`;
       return;
     }
@@ -1418,7 +1765,13 @@
       });
       const detail = h.type === 'SKD'
         ? `TWK ${h.scores.TWK} • TIU ${h.scores.TIU} • TKP ${h.scores.TKP} | Total ${h.totalScore}/${h.maxScore}`
-        : `Skor ${h.totalScore}/${h.maxScore} (Skala 100: ${h.scale100.toFixed(1)})`;
+        : `Skor ${h.totalScore}/${h.maxScore} (Penguasaan: ${h.scale100.toFixed(1)}%)`;
+
+      const statusBadge = h.type === 'SKD'
+        ? `<span class="${h.passed ? 'badge-pass' : 'badge-fail'}">${h.passed ? '✓ LULUS PG' : '✕ BELUM PG'}</span>`
+        : h.type === 'DRILL'
+          ? `<span class="badge-blue">DRILLING</span>`
+          : `<span class="badge-amber">SKB 60%</span>`;
 
       return `
         <div class="history-item">
@@ -1428,11 +1781,8 @@
             <span style="display:block;color:#0B254B;font-weight:700;margin-top:2px;">${detail}</span>
           </div>
           <div class="history-item__right">
-            ${h.type === 'SKD'
-              ? `<span class="${h.passed ? 'badge-pass' : 'badge-fail'}">${h.passed ? '✓ LULUS PG' : '✕ BELUM PG'}</span>`
-              : `<span class="badge-amber">SKB 60%</span>`
-            }
-            <button type="button" class="btn btn--outline btn--sm" data-use-in-calc="${h.id}">Pakai di Kalkulator</button>
+            ${statusBadge}
+            ${h.type !== 'DRILL' ? `<button type="button" class="btn btn--outline btn--sm" data-use-in-calc="${h.id}">Pakai di Kalkulator</button>` : ''}
             <button type="button" class="btn btn--primary btn--sm" data-view-history="${h.id}">Lihat Evaluasi</button>
           </div>
         </div>
@@ -1452,7 +1802,7 @@
         if (!rec) return;
         if (rec.type === 'SKD') {
           intSkdInput.value = rec.totalScore;
-        } else {
+        } else if (rec.type === 'SKB') {
           intSkbMaxSelect.value = String(rec.maxScore);
           intSkbInput.value = rec.totalScore;
         }
@@ -1467,6 +1817,7 @@
     if (confirm('Hapus seluruh riwayat ujian tersimpan?')) {
       historyList = [];
       saveJSON(STORAGE_KEYS.HISTORY, historyList);
+      renderProgressChart();
       renderHistory();
       renderLobbyPackets();
     }
@@ -1475,19 +1826,48 @@
   // Modal Close Wiring
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      confirmSubmitModal.classList.add('hidden');
-      profileModal.classList.add('hidden');
+      closeModal(confirmSubmitModal);
+      closeModal(profileModal);
     });
   });
 
   [confirmSubmitModal, profileModal].forEach((m) => {
     m.addEventListener('click', (e) => {
-      if (e.target === m) m.classList.add('hidden');
+      if (e.target === m) closeModal(m);
     });
   });
 
-  // Boot App
-  syncProfileUI();
-  renderLobbyPackets();
-  updateIntegrationCalc();
+  // ===========================
+  // PWA Service Worker Registration
+  // ===========================
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        const pill = document.getElementById('pwaStatusBadge');
+        if (pill) pill.classList.remove('hidden');
+      }).catch(() => {});
+    });
+  }
+
+  // ===========================
+  // Boot App (Async Lazy-Load Manifest Only!)
+  // ===========================
+  async function boot() {
+    syncProfileUI();
+    updateIntegrationCalc();
+    setLoading(true, 'Menyiapkan daftar paket ujian...');
+    try {
+      await loadManifest();
+      renderLobbyPackets();
+      renderDrillingTab();
+      renderProgressChart();
+    } catch (err) {
+      document.getElementById('skdPacketsGrid').innerHTML =
+        `<div class="eval-panel" style="grid-column:1/-1;color:#DC2626;">Gagal memuat daftar paket (${escapeHtml(err.message)}). Pastikan aplikasi diakses lewat HTTP/HTTPS (GitHub Pages atau server lokal).</div>`;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  boot();
 })();
