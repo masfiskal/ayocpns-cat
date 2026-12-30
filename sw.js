@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ayocpns-cat-v5';
+const CACHE_NAME = 'ayocpns-cat-v6';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './app.js?v=5',
+  './styles.css?v=6',
+  './app.js?v=6',
   './manifest.webmanifest',
   './icon.svg',
   './data/packets/manifest.json'

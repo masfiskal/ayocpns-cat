@@ -1,12 +1,12 @@
 {
-  "version": 5,
+  "version": 6,
   "skdPackets": [
     {
       "id": "skd-1",
       "type": "SKD",
       "packetNum": 1,
       "title": "SKD Paket 1 — Simulasi Nasional HOTS",
-      "description": "Pemetaan integritas ASN, penalaran silogisme & deret bertingkat, Matriks Figural 3×3 SVG, serta dilema pelayanan publik & SPBE.",
+      "description": "Pemetaan integritas ASN, penalaran silogisme & deret bertingkat, Matriks Figural 3×3, serta dilema pelayanan publik & SPBE.",
       "questionCount": 110,
       "maxScore": 550,
       "file": "data/packets/skd-1.json"
@@ -50,6 +50,36 @@
       "questionCount": 110,
       "maxScore": 550,
       "file": "data/packets/skd-5.json"
+    },
+    {
+      "id": "skd-6",
+      "type": "SKD",
+      "packetNum": 6,
+      "title": "SKD Paket 6 — Evaluasi Layanan & Tata Kelola",
+      "description": "Studi kasus pendidikan tinggi, rumah sakit rujukan, perizinan berusaha, kearsipan digital, deret bertingkat, serta Matriks Figural 3×3.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-6.json"
+    },
+    {
+      "id": "skd-7",
+      "type": "SKD",
+      "packetNum": 7,
+      "title": "SKD Paket 7 — Sektor Strategis & Penalaran HOTS",
+      "description": "Kasus sektor energi, ketahanan pangan, pariwisata berkelanjutan, perbandingan kuantitatif lanjut, silogisme kompleks, dan konsensus kebangsaan.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-7.json"
+    },
+    {
+      "id": "skd-8",
+      "type": "SKD",
+      "packetNum": 8,
+      "title": "SKD Paket 8 — Simulasi Akhir Seleksi Nasional",
+      "description": "Uji ketangguhan penuh lintas diplomasi publik, penanganan krisis informasi, tata ruang kota pintar, analisis wacana EYD V, dan figural 3×3.",
+      "questionCount": 110,
+      "maxScore": 550,
+      "file": "data/packets/skd-8.json"
     }
   ],
   "skbPackets": [
@@ -153,265 +183,331 @@
     {
       "category": "TWK",
       "subcategory": "Nasionalisme",
-      "totalAvailable": 30,
+      "totalAvailable": 48,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TWK",
       "subcategory": "Integritas",
-      "totalAvailable": 30,
+      "totalAvailable": 48,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TWK",
       "subcategory": "Bela Negara",
-      "totalAvailable": 30,
+      "totalAvailable": 48,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TWK",
       "subcategory": "Pilar Negara",
-      "totalAvailable": 35,
+      "totalAvailable": 56,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TWK",
       "subcategory": "Bahasa Negara",
-      "totalAvailable": 25,
+      "totalAvailable": 40,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Verbal — Analogi",
-      "totalAvailable": 20,
+      "totalAvailable": 32,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Verbal — Silogisme",
-      "totalAvailable": 25,
+      "totalAvailable": 40,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Verbal — Penalaran Analitis",
-      "totalAvailable": 20,
+      "totalAvailable": 32,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Numerik — Berhitung",
-      "totalAvailable": 20,
+      "totalAvailable": 32,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Numerik — Deret Angka",
-      "totalAvailable": 25,
+      "totalAvailable": 40,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Numerik — Perbandingan Kuantitatif",
-      "totalAvailable": 20,
+      "totalAvailable": 32,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Numerik — Soal Cerita",
-      "totalAvailable": 20,
+      "totalAvailable": 32,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Figural — Analogi Gambar",
-      "totalAvailable": 5,
+      "totalAvailable": 8,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Figural — Seri Gambar",
-      "totalAvailable": 10,
+      "totalAvailable": 16,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Figural — Klasifikasi Gambar",
-      "totalAvailable": 5,
+      "totalAvailable": 8,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TIU",
       "subcategory": "Figural — Matriks Gambar (3×3)",
-      "totalAvailable": 5,
+      "totalAvailable": 8,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TKP",
       "subcategory": "Pelayanan Publik",
-      "totalAvailable": 40,
+      "totalAvailable": 64,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TKP",
       "subcategory": "Jejaring Kerja",
-      "totalAvailable": 35,
+      "totalAvailable": 56,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TKP",
       "subcategory": "Sosial Budaya",
-      "totalAvailable": 35,
+      "totalAvailable": 56,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TKP",
       "subcategory": "TIK",
-      "totalAvailable": 40,
+      "totalAvailable": 64,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TKP",
       "subcategory": "Profesionalisme",
-      "totalAvailable": 40,
+      "totalAvailable": 64,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {
       "category": "TKP",
       "subcategory": "Anti-Radikalisme",
-      "totalAvailable": 35,
+      "totalAvailable": 56,
       "sourceFiles": [
         "data/packets/skd-1.json",
         "data/packets/skd-2.json",
         "data/packets/skd-3.json",
         "data/packets/skd-4.json",
-        "data/packets/skd-5.json"
+        "data/packets/skd-5.json",
+        "data/packets/skd-6.json",
+        "data/packets/skd-7.json",
+        "data/packets/skd-8.json"
       ]
     },
     {

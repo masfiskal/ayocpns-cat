@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B254B" />
   <title>AYOCPNS — Sistem Ujian CAT SKD &amp; SKB CPNS 2026–2027 (Standar BKN)</title>
-  <meta name="description" content="Sistem ujian CAT SKD (110 soal, 100 menit), SKB (80-100 soal, 90 menit), & Drilling Subkategori sesuai KepmenPANRB No. 674 Tahun 2026 dengan PWA Offline & aksesibilitas screen reader." />
+  <meta name="description" content="Sistem ujian CAT SKD (110 soal, 100 menit), SKB (80-100 soal, 90 menit), & Drilling Subkategori sesuai KepmenPANRB No. 674 Tahun 2026 lengkap dengan timer, pembahasan, dan analisis hasil." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
-  <!-- Accessibility: Skip Link & Screen Reader Live Regions -->
+  <!-- Navigasi Aksesibilitas -->
   <a href="#lobbyView" class="skip-link">Lewati ke konten utama</a>
   <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div id="srAlertAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <!-- Lazy-Load Overlay -->
+  <!-- Loading Overlay -->
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
     <div class="loading-box">
       <div class="spinner" aria-hidden="true"></div>
@@ -31,8 +31,8 @@
   <div class="promo-bar" id="regBar">
     <div class="container promo-bar__inner">
       <span class="promo-badge">KEPMENPANRB 674/2026</span>
-      <p>Sistem Ujian CAT SKD (<strong>110 Soal • 100 Menit</strong>) &amp; SKB (<strong>80–100 Soal • 90 Menit</strong>) • <strong>Lazy-Load Cepat &amp; Siap Offline (PWA)</strong></p>
-      <span class="offline-pill hidden" id="pwaStatusBadge">✓ Offline Ready</span>
+      <p>Sistem Ujian CAT SKD (<strong>110 Soal • 100 Menit</strong>) &amp; SKB (<strong>80–100 Soal • 90 Menit</strong>) • Integrasi Nilai Akhir <strong>40% SKD + 60% SKB</strong></p>
+      <span class="offline-pill hidden" id="pwaStatusBadge">✓ Siap Tanpa Koneksi</span>
     </div>
   </div>
 
@@ -52,7 +52,7 @@
       </a>
 
       <nav class="nav-links" id="mainNav" aria-label="Navigasi Portal Ujian">
-        <button type="button" class="nav-tab active" data-lobby-tab="skd">Paket SKD (5)</button>
+        <button type="button" class="nav-tab active" data-lobby-tab="skd">Paket SKD (8)</button>
         <button type="button" class="nav-tab" data-lobby-tab="skb">Paket SKB (5)</button>
         <button type="button" class="nav-tab" data-lobby-tab="drilling">Drilling Topik</button>
         <button type="button" class="nav-tab" data-lobby-tab="kisikisi">Kisi-Kisi</button>
@@ -83,12 +83,12 @@
             Standar CAT BKN &amp; Kisi-Kisi Resmi 2026–2027
           </div>
           <h1>Simulasi Ujian <span>SKD, SKB &amp; Drilling</span> Tingkat HOTS</h1>
-          <p>Latih kesiapan mental dan ketepatan strategimu melalui <strong>5 paket SKD penuh</strong> (550 soal TWK, TIU termasuk Matriks 3×3 SVG, TKP), <strong>5 paket SKB</strong> (480 soal), serta <strong>Mode Drilling Cepat per Subkategori</strong> — ringan dimuat dan bisa dipakai offline!</p>
+          <p>Latih kesiapan mental dan ketepatan strategimu melalui <strong>8 paket SKD penuh</strong> (880 soal TWK, TIU termasuk Matriks 3×3, dan TKP), <strong>5 paket SKB</strong> (480 soal), serta <strong>Mode Drilling Cepat per Subkategori</strong> lengkap dengan timer otomatis dan pembahasan rinci.</p>
           <div class="hero-metrics">
-            <div class="hm-pill"><strong>550</strong><span>Soal SKD HOTS</span></div>
+            <div class="hm-pill"><strong>880</strong><span>Soal SKD HOTS</span></div>
             <div class="hm-pill"><strong>480</strong><span>Soal SKB HOTS</span></div>
             <div class="hm-pill"><strong>47</strong><span>Topik Drilling</span></div>
-            <div class="hm-pill"><strong>PWA</strong><span>Siap Offline</span></div>
+            <div class="hm-pill"><strong>40/60</strong><span>Integrasi Nilai</span></div>
           </div>
         </div>
 
@@ -134,7 +134,7 @@
 
     <!-- Mobile Sub-Nav -->
     <div class="mobile-tab-bar" role="navigation" aria-label="Navigasi Mobile">
-      <button type="button" class="nav-tab active" data-lobby-tab="skd">SKD (5)</button>
+      <button type="button" class="nav-tab active" data-lobby-tab="skd">SKD (8)</button>
       <button type="button" class="nav-tab" data-lobby-tab="skb">SKB (5)</button>
       <button type="button" class="nav-tab" data-lobby-tab="drilling">Drilling</button>
       <button type="button" class="nav-tab" data-lobby-tab="kisikisi">Kisi-Kisi</button>
@@ -147,8 +147,8 @@
         <div class="section-bar">
           <div>
             <span class="eyebrow">Seleksi Kompetensi Dasar (Bobot 40%)</span>
-            <h2>5 Paket Tryout SKD Penuh — 110 Soal Standar CPNS</h2>
-            <p>Setiap paket memuat tepat <strong>30 TWK + 35 TIU (termasuk Matriks 3×3 &amp; Figural SVG interaktif) + 45 TKP</strong> berstandar HOTS &amp; HOTS+ dengan panjang opsi seimbang. Paket dimuat cepat secara <em>lazy-load</em> saat dimulai.</p>
+            <h2>8 Paket Tryout SKD Penuh — 110 Soal Standar CPNS</h2>
+            <p>Setiap paket memuat tepat <strong>30 TWK + 35 TIU (termasuk Figural &amp; Matriks 3×3) + 45 TKP</strong> berstandar HOTS &amp; HOTS+ sesuai kisi-kisi terbaru BKN tahun anggaran 2026–2027.</p>
           </div>
           <div class="composition-pills">
             <span class="comp-pill twk">TWK: 30 Soal (Maks 150)</span>
@@ -330,7 +330,7 @@
               <li><span>Numerik — Deret Angka</span><strong>5 soal</strong></li>
               <li><span>Numerik — Perbandingan Kuantitatif</span><strong>4 soal</strong></li>
               <li><span>Numerik — Soal Cerita</span><strong>4 soal</strong></li>
-              <li><span>Figural — Analogi, Seri, Klasifikasi &amp; Matriks 3×3 (SVG)</span><strong>5 soal</strong></li>
+              <li><span>Figural — Analogi, Seri, Klasifikasi &amp; Matriks 3×3</span><strong>5 soal</strong></li>
             </ul>
           </div>
 
@@ -656,11 +656,11 @@
   <footer class="footer no-print" id="mainFooter">
     <div class="container footer__bottom">
       <p>&copy; 2026 <strong>AYOCPNS CAT 2026–2027</strong> — Simulasi Ujian SKD, SKB &amp; Drilling Mengacu KepmenPANRB No. 674 Tahun 2026.</p>
-      <p>Mendukung Lazy-Load Cepat, PWA Offline, &amp; Aksesibilitas Screen Reader.</p>
+      <p>Platform simulasi ujian mandiri persiapan seleksi CASN &amp; PPPK.</p>
     </div>
   </footer>
 
-  <!-- Core CAT Engine (Lazy-loads data/packets/*.json on demand!) -->
-  <script src="app.js?v=5"></script>
+  <!-- Core CAT Engine -->
+  <script src="app.js?v=6"></script>
 </body>
 </html>

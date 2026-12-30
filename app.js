@@ -132,7 +132,7 @@
 
   async function fetchJsonCached(relPath) {
     if (fileCache[relPath]) return fileCache[relPath];
-    const res = await fetch(`${relPath}?v=5`);
+    const res = await fetch(`${relPath}?v=6`);
     if (!res.ok) throw new Error(`Gagal memuat ${relPath} (${res.status})`);
     const data = await res.json();
     fileCache[relPath] = data;
@@ -491,7 +491,7 @@
             <div class="pm-item"><span>Skor Maks</span><strong>${p.maxScore} Poin</strong></div>
           </div>
           <div class="packet-tags">
-            <span>30 TWK</span><span>35 TIU + Matriks 3×3</span><span>45 TKP</span><span>Lazy-Load JSON</span>
+            <span>30 TWK</span><span>35 TIU + Matriks 3×3</span><span>45 TKP</span><span>Kisi-Kisi 2026–2027</span>
           </div>
           ${lastScoreHtml}
           <div class="packet-actions">
